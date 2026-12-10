@@ -102,13 +102,13 @@ class SoilProfileWidget(QWidget):
                 fontweight="bold"
             )
 
-            legend_elements.append(
-                Patch(
-                    facecolor=color,
-                    edgecolor="black",
-                    label=layer.name
-                )
-            )
+            # legend_elements.append(
+            #     Patch(
+            #         facecolor=color,
+            #         edgecolor="black",
+            #         label=layer.name
+            #     )
+            # )
 
             current_depth = bottom
 
@@ -131,7 +131,7 @@ class SoilProfileWidget(QWidget):
                 color="blue",
                 linestyle="--",
                 linewidth=2,
-                label="Water Table Depth"
+                label="Water Table"
             )
         )
 
@@ -159,23 +159,23 @@ class SoilProfileWidget(QWidget):
         )
 
         # Legend
-        legend_elements.extend([
-            Patch(
-                facecolor="none",
-                edgecolor="none",
-                label="t = Thickness (ft)"
-            ),
-            Patch(
-                facecolor="none",
-                edgecolor="none",
-                label="γ = Unit Weight (pcf)"
-            )
-        ])
+        # legend_elements.extend([
+        #     Patch(
+        #         facecolor="none",
+        #         edgecolor="none",
+        #         label="t = Thickness (ft)"
+        #     ),
+        #     Patch(
+        #         facecolor="none",
+        #         edgecolor="none",
+        #         label="γ = Unit Weight (pcf)"
+        #     )
+        # ])
 
         ax.legend(
             handles=legend_elements,
             loc="lower center",
-            bbox_to_anchor=(0.5, -0.30),
+            bbox_to_anchor=(0.5, -0.10),
             fontsize=8
         )
 
