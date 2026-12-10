@@ -86,7 +86,7 @@ class SoilProfileWidget(QWidget):
             center_depth = (top + bottom) / 2
 
             layer_text = (
-                f"Layer {i}\n"
+                # f"Layer {i}\n"
                 f"{layer.name}\n"
                 f"t: {layer.thickness:.2f} ft\n"
                 f"γ: {layer.unit_weight:.2f} pcf"

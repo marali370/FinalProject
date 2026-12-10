@@ -297,7 +297,7 @@ class InputsWidget(QWidget):
         for i in range(len(self.layers)):
 
             self.layer_selector.addItem(
-                f"Layer {i}",
+                f"Layer {i + 1}",
                 i
             )
 
