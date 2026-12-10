@@ -148,9 +148,9 @@ class SoilProfileWidget(QWidget):
             fontweight="bold"
         )
 
-        ax.set_yticks(
-            np.linspace(0, total_depth, 11)
-        )
+        # ax.set_yticks(
+        #     np.linspace(0, total_depth, 10)
+        # )
 
         ax.grid(
             axis="y",

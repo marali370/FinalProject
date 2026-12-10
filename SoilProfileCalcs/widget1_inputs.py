@@ -16,6 +16,7 @@ class InputsWidget(QWidget):
     calculate_requested = pyqtSignal()
     export_png_requested = pyqtSignal()
     export_pdf_requested = pyqtSignal()
+    export_excel_requested = pyqtSignal()
 
     def __init__(self, parent=None):
 
@@ -49,6 +50,8 @@ class InputsWidget(QWidget):
 
         self.create_profile_controls(main_layout)
 
+        self.create_stress_at_depth_controls(main_layout)
+
         self.create_action_buttons(main_layout)
 
         main_layout.addStretch()
@@ -59,7 +62,7 @@ class InputsWidget(QWidget):
 
     def create_layer_controls(self, main_layout):
 
-        group = QGroupBox("1. Soil Layer Inputs")
+        group = QGroupBox("Soil Layer Inputs")
 
         layout = QFormLayout()
 
@@ -129,7 +132,7 @@ class InputsWidget(QWidget):
 
         self.layer_thickness = QDoubleSpinBox()
 
-        self.layer_thickness.setRange(0.01, 10000)
+        self.layer_thickness.setRange(0.1, 10000)
 
         self.layer_thickness.setDecimals(2)
 
@@ -241,11 +244,19 @@ class InputsWidget(QWidget):
             self.export_pdf_requested.emit
         )
 
+        excel_button = QPushButton("Export to Excel")
+
+        excel_button.clicked.connect(
+            self.export_excel_requested.emit
+        )
+
         layout.addWidget(calculate_button)
 
         layout.addWidget(png_button)
 
         layout.addWidget(pdf_button)
+
+        layout.addWidget(excel_button)
 
         group.setLayout(layout)
 
@@ -415,6 +426,54 @@ class InputsWidget(QWidget):
             "increment": self.increment
         }
 
+    def update_stress_at_depth(self, stress_profile):
+
+        import numpy as np
+
+        depth = self.selected_depth.value()
+
+        total_depth = stress_profile.total_depth
+
+        # Check that selected depth is within soil profile
+        if depth > total_depth:
+            self.total_stress_label.setText("Outside profile")
+            self.pore_pressure_label.setText("Outside profile")
+            self.effective_stress_label.setText("Outside profile")
+
+            return
+
+        # Interpolate calculated stresses at selected depth
+        total_stress = np.interp(
+            depth,
+            stress_profile.depth,
+            stress_profile.total_stress
+        )
+
+        pore_pressure = np.interp(
+            depth,
+            stress_profile.depth,
+            stress_profile.pore_pressure
+        )
+
+        effective_stress = np.interp(
+            depth,
+            stress_profile.depth,
+            stress_profile.effective_stress
+        )
+
+        # Display results
+        self.total_stress_label.setText(
+            f"{total_stress:,.2f} psf"
+        )
+
+        self.pore_pressure_label.setText(
+            f"{pore_pressure:,.2f} psf"
+        )
+
+        self.effective_stress_label.setText(
+            f"{effective_stress:,.2f} psf"
+        )
+
     # ========================================================
     # UPDATE WATER SLIDER RANGE
     # ========================================================
@@ -440,3 +499,55 @@ class InputsWidget(QWidget):
         self.update_water_table(
             self.water_slider.value()
         )
+
+    def create_stress_at_depth_controls(self, main_layout):
+
+        group = QGroupBox("Stress at Selected Depth")
+
+        layout = QFormLayout()
+
+        # Depth input
+        self.selected_depth = QDoubleSpinBox()
+
+        self.selected_depth.setRange(0.0, 10000.0)
+
+        self.selected_depth.setDecimals(2)
+
+        self.selected_depth.setSingleStep(0.5)
+
+        self.selected_depth.setSuffix(" ft")
+
+        self.selected_depth.setValue(0.0)
+
+        layout.addRow(
+            "Selected Depth:",
+            self.selected_depth
+        )
+
+        # Total vertical stress
+        self.total_stress_label = QLabel("-- psf")
+
+        layout.addRow(
+            "Total Stress (σv):",
+            self.total_stress_label
+        )
+
+        # Pore water pressure
+        self.pore_pressure_label = QLabel("-- psf")
+
+        layout.addRow(
+            "Pore Pressure (u):",
+            self.pore_pressure_label
+        )
+
+        # Effective vertical stress
+        self.effective_stress_label = QLabel("-- psf")
+
+        layout.addRow(
+            "Effective Stress (σ'v):",
+            self.effective_stress_label
+        )
+
+        group.setLayout(layout)
+
+        main_layout.addWidget(group)

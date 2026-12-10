@@ -7,6 +7,8 @@ from matplotlib.backends.backend_qtagg import (
     FigureCanvasQTAgg
 )
 
+import numpy as np
+
 
 class StressProfileWidget(QWidget):
 
@@ -79,7 +81,7 @@ class StressProfileWidget(QWidget):
         )
 
         ax.set_xlabel(
-            "Vertical Stress (psf)"
+            "Stress (psf)"
         )
 
         ax.set_ylabel(
@@ -96,12 +98,16 @@ class StressProfileWidget(QWidget):
             0
         )
 
+        # ax.set_yticks(
+        #     np.linspace(0, stress_profile.total_depth, 10)
+        # )
+
         ax.set_xlim(left=0)
 
         ax.grid(
             True,
             linestyle=":",
-            alpha=0.6
+            alpha=0.5
         )
 
         ax.legend(
